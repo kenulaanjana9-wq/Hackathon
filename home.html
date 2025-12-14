@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Project Aegis – Home</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="login-container">
+        <h1>Project Aegis</h1>
+        <p id="userEmail"></p>
+
+        <p id="connectionStatus"></p>
+
+        <button onclick="logout()">Logout</button>
+    </div>
+
+    <script>
+        const token = localStorage.getItem("aegis_token");
+        const user = localStorage.getItem("aegis_user");
+
+        if (!token) {
+            window.location.href = "index.html";
+        }
+
+        document.getElementById("userEmail").textContent =
+            "Logged in as: " + user;
+
+        function updateStatus() {
+            const status = navigator.onLine ? "🟢 ONLINE" : "🔴 OFFLINE";
+            document.getElementById("connectionStatus").textContent =
+                "Status: " + status;
+        }
+
+        updateStatus();
+        window.addEventListener("online", updateStatus);
+        window.addEventListener("offline", updateStatus);
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = "index.html";
+        }
+    </script>
+
+    <button onclick="window.location.href='new-incident.html'">
+    ➕ New Incident
+</button>
+
+<button onclick="window.location.href='pending.html'">
+    📋 Pending Reports
+</button>
+
+<script src="sync.js"></script>
+
+
+
+
+</body>
+</html>

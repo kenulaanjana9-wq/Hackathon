@@ -1,0 +1,66 @@
+let db;
+const list = document.getElementById("reportList");
+const statusMessage = document.createElement("p");
+// Insert status message before the list for better visibility
+list.parentNode.insertBefore(statusMessage, list); 
+
+const request = indexedDB.open("AegisDB", 1);
+
+request.onsuccess = function (e) {
+    db = e.target.result;
+    loadReports();
+};
+
+request.onerror = function (e) {
+    statusMessage.style.color = "red";
+    statusMessage.textContent = "❌ Cannot access local database.";
+    console.error("IndexedDB connection failed:", e.target.error);
+};
+
+function loadReports() {
+    if (!db) {
+        statusMessage.style.color = "red";
+        statusMessage.textContent = "❌ Database not initialized. Cannot load reports.";
+        return;
+    }
+
+    list.innerHTML = "";
+    statusMessage.textContent = "Loading reports...";
+
+    try {
+        const tx = db.transaction("incidents", "readonly");
+        const store = tx.objectStore("incidents");
+
+        const getRequest = store.getAll();
+
+        getRequest.onsuccess = function (e) {
+            const incidents = e.target.result;
+            
+            if (incidents.length === 0) {
+                statusMessage.textContent = "No pending reports found.";
+                return;
+            }
+
+            statusMessage.textContent = `Found ${incidents.length} total reports.`;
+
+            incidents.forEach(item => {
+                const li = document.createElement("li");
+                li.style.marginBottom = "10px";
+                li.textContent =
+                    `${item.type} | Severity: ${item.severity} | ${item.synced ? "✅ Synced" : "🕓 Pending"}`;
+                list.appendChild(li);
+            });
+        };
+
+        getRequest.onerror = function(e) {
+            statusMessage.style.color = "red";
+            statusMessage.textContent = "❌ Failed to fetch reports from local storage.";
+            console.error("Fetch reports error:", e.target.error);
+        }
+
+    } catch (error) {
+        statusMessage.style.color = "red";
+        statusMessage.textContent = "❌ Failed to start database transaction.";
+        console.error("Transaction failed:", error);
+    }
+}

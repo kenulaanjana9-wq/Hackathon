@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>New Incident</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="login-container">
+    <h2>New Incident</h2>
+
+    <form id="incidentForm">
+        <label>Incident Type</label>
+        <select id="type" required>
+            <option value="">Select</option>
+            <option>Landslide</option>
+            <option>Flood</option>
+            <option>Road Block</option>
+            <option>Power Line Down</option>
+        </select>
+
+        <label>Severity (1 = Critical, 5 = Low)</label>
+        <input type="number" id="severity" min="1" max="5" required>
+
+        <label>GPS Location</label>
+        <input type="text" id="location" readonly>
+
+        <button type="submit">Save Incident</button>
+    </form>
+
+    <p id="message"></p>
+</div>
+
+<script src="incident.js"></script>
+
+
+</body>
+</html>
